@@ -1,0 +1,66 @@
+# ===================================
+# 데이터셋 기본 설정
+# ===================================
+dataset_name: "multiclass_dataset" # 생성될 최종 데이터셋 폴더 이름
+train_ratio: 0.8 # 학습 데이터 비율 (나머지는 검증 데이터)
+canvas_size: 640 # 이미지 크기
+
+# ===================================
+# 클래스 및 경로 설정 (사용자 환경에 맞게 수정)
+# ===================================
+# 학습할 객체 클래스 목록. 'object_images_dir'는 배경이 투명한 이미지들이 있는 폴더여야 합니다.
+classes:
+  - class_name: "object_1"
+    class_id: 0
+    object_images_dir: "path/to/your/object1_images"
+    num_augmentations_per_image: 50 # 원본 이미지 1개당 생성할 증강 이미지 수
+
+  - class_name: "object_2"
+    class_id: 1
+    object_images_dir: "path/to/your/object2_images"
+    num_augmentations_per_image: 50
+
+# 배경 이미지 폴더
+background_images_dir: "path/to/your/background_images"
+
+# 네거티브 샘플(객체가 없는 이미지) 폴더. 경로가 없거나 비어있으면 이 단계는 건너뜁니다.
+negative_images_dir: "path/to/your/negative_images"
+num_negative_augmentations: 30 # 네거티브 이미지 1개당 생성할 증강 이미지 수
+
+# ===================================
+# 증강(Augmentation) 설정
+# ===================================
+# Albumentations 라이브러리 기반의 증강 파라미터
+augmentation_params:
+  object_augmentations:
+    HorizontalFlip: { p: 0.5 }
+    VerticalFlip: { p: 0.2 }
+    Rotate: { limit: 45, p: 0.7 }
+    ShiftScaleRotate: { shift_limit: 0.1, scale_limit: 0.3, rotate_limit: 45, p: 0.5 }
+    Perspective: { scale: [0.05, 0.15], p: 0.5 }
+    RandomBrightnessContrast: { brightness_limit: 0.3, contrast_limit: 0.3, p: 0.7 }
+    RandomGamma: { gamma_limit: [80, 120], p: 0.3 }
+    GaussNoise: { var_limit: [10.0, 50.0], p: 0.2 }
+    MotionBlur: { blur_limit: 7, p: 0.2 }
+
+  negative_augmentations:
+    HorizontalFlip: { p: 0.5 }
+    RandomBrightnessContrast: { brightness_limit: 0.3, contrast_limit: 0.3, p: 0.7 }
+    HueSaturationValue: { hue_shift_limit: 30, sat_shift_limit: 40, val_shift_limit: 30, p: 0.7 }
+    Rotate: { limit: 30, p: 0.5 }
+
+# ===================================
+# YOLO 학습 설정
+# ===================================
+training_params:
+  model: "yolov8n.pt" # 사전 학습 모델
+  epochs: 50
+  batch: 30
+  device: 0 # GPU 장치 번호 (CPU 사용 시 'cpu')
+  workers: 8
+  amp: True
+  cache: True
+  close_mosaic: 10
+  project: "runs/detect"
+  name: "multiclass_run"
+  export_format: "coreml" # 학습 후 내보낼 포맷. 원치 않으면 ""로 비워두세요.
